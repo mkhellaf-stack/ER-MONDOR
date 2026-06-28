@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedRes Urgences — Ressources Médicales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:    #080F18;
+    --bg-main:    #0D1B2A;
+    --bg-card:    #122338;
+    --bg-hover:   #1A3050;
+    --border:     #1E3A55;
+    --red:        #E63946;
+    --red-dim:    #7C1C22;
+    --cyan:       #48CAE4;
+    --cyan-dim:   #1A4A58;
+    --yellow:     #F4A261;
+    --green:      #52B788;
+    --green-dim:  #1A3D2B;
+    --txt-hi:     #EAF4FF;
+    --txt-md:     #8AAFC8;
+    --txt-lo:     #4A6A85;
+    --font:       'Inter', sans-serif;
+    --mono:       'JetBrains Mono', monospace;
+    --radius:     8px;
+    --transition: 0.18s ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-deep);
+    color: var(--txt-hi);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── STATUS BAR ─── */
+  #status-bar {
+    background: var(--bg-main);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: var(--mono);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .status-left { display: flex; align-items: center; gap: 20px; }
+  .status-badge {
+    display: flex; align-items: center; gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 10px;
+  }
+  .badge-online { background: var(--green-dim); color: var(--green); }
+  .badge-red    { background: var(--red-dim);   color: var(--red);   }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .pulse-green { background: var(--green); }
+  .pulse-red   { background: var(--red);   }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.4; transform:scale(.7); }
+  }
+  .status-item { color: var(--txt-md); }
+  .status-item span { color: var(--cyan); font-weight: 500; }
+  .status-right { display: flex; align-items: center; gap: 16px; color: var(--txt-lo); }
+  #live-clock { color: var(--txt-md); }
+
+  /* ─── LAYOUT ─── */
+  .app-shell {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 40px);
+  }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--bg-main);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  #sidebar::-webkit-scrollbar { display: none; }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--txt-lo);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 4px;
+  }
+  .logo-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--txt-hi);
+    letter-spacing: -0.02em;
+  }
+  .logo-name em { color: var(--red); font-style: normal; }
+
+  .sidebar-section { padding: 16px 12px 8px; }
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--txt-lo);
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+    color: var(--txt-md);
+    font-size: 13.5px;
+    font-weight: 500;
+    user-select: none;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--bg-hover); color: var(--txt-hi); }
+  .nav-item.active {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border-color: rgba(72,202,228,.2);
+  }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--bg-deep);
+    color: var(--txt-lo);
+    padding: 1px 6px;
+    border-radius: 10px;
+    min-width: 22px;
+    text-align: center;
+  }
+  .nav-item.active .nav-count { background: rgba(72,202,228,.15); color: var(--cyan); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .add-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .add-btn:hover { background: #ff4d5a; transform: translateY(-1px); }
+
+  /* ─── MAIN ─── */
+  #main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg-deep);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .main-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    background: var(--bg-deep);
+    z-index: 10;
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--txt-hi);
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--txt-md);
+    margin-top: 3px;
+  }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    width: 280px;
+    flex-shrink: 0;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 14px 9px 36px;
+    color: var(--txt-hi);
+    font-family: var(--font);
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+  .search-wrap input::placeholder { color: var(--txt-lo); }
+  .search-wrap input:focus { border-color: var(--cyan); }
+  .search-icon {
+    position: absolute;
+    left: 11px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--txt-lo);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  /* ─── CONTENT ─── */
+  .content-area { padding: 24px 28px; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color var(--transition);
+  }
+  .stat-card:hover { border-color: var(--cyan); }
+  .stat-label { font-size: 11px; color: var(--txt-lo); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .stat-value { font-size: 26px; font-weight: 700; font-family: var(--mono); margin-top: 4px; color: var(--txt-hi); }
+  .stat-value.red    { color: var(--red); }
+  .stat-value.cyan   { color: var(--cyan); }
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-value.green  { color: var(--green); }
+  .stat-sub { font-size: 11px; color: var(--txt-lo); margin-top: 2px; }
+
+  /* Filter tags */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-tag {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--txt-md);
+    cursor: pointer;
+    background: transparent;
+    font-family: var(--font);
+    transition: all var(--transition);
+    user-select: none;
+  }
+  .filter-tag:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+  .filter-tag.active { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+
+  /* Grid */
+  #resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  /* Resource card */
+  .res-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .res-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    transition: opacity var(--transition);
+    opacity: 0;
+  }
+  .res-card:hover {
+    border-color: rgba(72,202,228,.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  }
+  .res-card:hover::before { opacity: 1; }
+  .res-card[data-urgency="critique"]::before { background: var(--red); }
+  .res-card[data-urgency="haute"]::before    { background: var(--yellow); }
+  .res-card[data-urgency="normale"]::before  { background: var(--green); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .icon-red    { background: var(--red-dim); }
+  .icon-cyan   { background: var(--cyan-dim); }
+  .icon-yellow { background: rgba(244,162,97,.15); }
+  .icon-green  { background: var(--green-dim); }
+  .icon-purple { background: rgba(168,130,255,.15); }
+
+  .card-meta { flex: 1; }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--txt-hi);
+    line-height: 1.3;
+  }
+  .card-category {
+    font-size: 11px;
+    color: var(--txt-lo);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .urgency-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    flex-shrink: 0;
+  }
+  .u-critique { background: var(--red-dim);          color: var(--red); }
+  .u-haute    { background: rgba(244,162,97,.15);     color: var(--yellow); }
+  .u-normale  { background: var(--green-dim);         color: var(--green); }
+
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--txt-md);
+    line-height: 1.55;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--bg-hover);
+    color: var(--txt-lo);
+    font-family: var(--mono);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--txt-lo);
+  }
+  .card-author { display: flex; align-items: center; gap: 6px; }
+  .avatar {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .card-date { font-family: var(--mono); }
+
+  /* Empty state */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--txt-lo);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: translateY(16px);
+    transition: transform .2s;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    position: sticky; top: 0; background: var(--bg-main); z-index: 1;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--txt-hi); line-height: 1.3; }
+  .modal-subtitle { font-size: 13px; color: var(--txt-md); margin-top: 4px; }
+  .modal-close {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--txt-md);
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background var(--transition), color var(--transition);
+  }
+  .modal-close:hover { background: var(--bg-hover); color: var(--txt-hi); }
+
+  .modal-body { padding: 24px; }
+  .modal-section { margin-bottom: 20px; }
+  .modal-section-title {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--txt-lo); margin-bottom: 10px;
+  }
+  .modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--txt-md);
+    white-space: pre-wrap;
+  }
+  .modal-content strong { color: var(--txt-hi); font-weight: 600; }
+  .modal-content .dose {
+    color: var(--cyan); font-family: var(--mono); font-weight: 500;
+  }
+  .modal-content .warning { color: var(--red); font-weight: 600; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-primary {
+    flex: 1; padding: 10px; background: var(--red); color: #fff;
+    border: none; border-radius: var(--radius); font-family: var(--font);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background var(--transition);
+  }
+  .btn-primary:hover { background: #ff4d5a; }
+  .btn-secondary {
+    flex: 1; padding: 10px; background: transparent; color: var(--txt-md);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* ─── ADD FORM MODAL ─── */
+  .form-row { margin-bottom: 16px; }
+  .form-label {
+    display: block; font-size: 12px; font-weight: 600; color: var(--txt-md);
+    margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 9px 12px; color: var(--txt-hi);
+    font-family: var(--font); font-size: 13px; outline: none;
+    transition: border-color var(--transition);
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--txt-lo); }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--cyan); }
+  .form-select { appearance: none; cursor: pointer; }
+  .form-select option { background: var(--bg-card); }
+  .form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Notification toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--green-dim); border: 1px solid var(--green);
+    color: var(--green); padding: 12px 18px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    transform: translateY(80px); opacity: 0;
+    transition: transform .3s, opacity .3s;
+    z-index: 300;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <div class="status-left">
+    <div class="status-badge badge-online"><div class="pulse pulse-green"></div>SYSTÈME EN LIGNE</div>
+    <div class="status-badge badge-red"><div class="pulse pulse-red"></div>URGENCES OUVERTES</div>
+    <span class="status-item">Ressources : <span id="count-total">–</span></span>
+    <span class="status-item">Critiques : <span id="count-crit" style="color:var(--red)">–</span></span>
+  </div>
+  <div class="status-right">
+    <span>SAU — Hôpital</span>
+    <span id="live-clock">–</span>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">MedRes v2.4</div>
+      <div class="logo-name">Med<em>Res</em></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Navigation</div>
+      <div class="nav-item active" onclick="filterCat('all',this)">
+        <span class="icon">🗂️</span> Toutes les ressources
+        <span class="nav-count" id="cnt-all">0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Catégories</div>
+      <div class="nav-item" onclick="filterCat('protocole',this)">
+        <span class="icon">📋</span> Protocoles
+        <span class="nav-count" id="cnt-protocole">0</span>
+      </div>
+      <div class="nav-item" onclick="filterCat('medicament',this)">
+        <span class="icon">💊</span> Médicaments
+        <span class="nav-count" id="cnt-medicament">0</span>
+      </div>
+      <div class="nav-item" onclick="filterCat('score',this)">
+        <span class="icon">📊</span> Scores & Critères
+        <span class="nav-count" id="cnt-score">0</span>
+      </div>
+      <div class="nav-item" onclick="filterCat('procedure',this)">
+        <span class="icon">🔧</span> Procédures
+        <span class="nav-count" id="cnt-procedure">0</span>
+      </div>
+      <div class="nav-item" onclick="filterCat('contact',this)">
+        <span class="icon">📞</span> Contacts
+        <span class="nav-count" id="cnt-contact">0</span>
+      </div>
+      <div class="nav-item" onclick="filterCat('reference',this)">
+        <span class="icon">📚</span> Références
+        <span class="nav-count" id="cnt-reference">0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Urgence</div>
+      <div class="nav-item" onclick="filterUrgency('critique',this)">
+        <span class="icon" style="color:var(--red)">🔴</span> Critique
+        <span class="nav-count" id="cnt-critique">0</span>
+      </div>
+      <div class="nav-item" onclick="filterUrgency('haute',this)">
+        <span class="icon" style="color:var(--yellow)">🟡</span> Haute
+        <span class="nav-count" id="cnt-haute">0</span>
+      </div>
+      <div class="nav-item" onclick="filterUrgency('normale',this)">
+        <span class="icon" style="color:var(--green)">🟢</span> Normale
+        <span class="nav-count" id="cnt-normale">0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="add-btn" onclick="openAddModal()">
+        ＋ Ajouter une ressource
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main id="main">
+    <div class="main-header">
+      <div class="header-left">
+        <h1 id="section-title">Toutes les ressources</h1>
+        <p id="section-sub">Bibliothèque médicale — Service des urgences</p>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Rechercher..." oninput="doSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Stats -->
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total ressources</div>
+          <div class="stat-value cyan" id="s-total">–</div>
+          <div class="stat-sub">dans cette vue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Critiques</div>
+          <div class="stat-value red" id="s-crit">–</div>
+          <div class="stat-sub">priorité absolue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Protocoles</div>
+          <div class="stat-value yellow" id="s-proto">–</div>
+          <div class="stat-sub">procédures validées</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mise à jour</div>
+          <div class="stat-value green" style="font-size:16px;padding-top:6px" id="s-update">–</div>
+          <div class="stat-sub">dernière modification</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-row" id="filter-row">
+        <button class="filter-tag active" onclick="filterUrgencyTag('all',this)">Tous niveaux</button>
+        <button class="filter-tag" onclick="filterUrgencyTag('critique',this)">🔴 Critique</button>
+        <button class="filter-tag" onclick="filterUrgencyTag('haute',this)">🟡 Haute</button>
+        <button class="filter-tag" onclick="filterUrgencyTag('normale',this)">🟢 Normale</button>
+      </div>
+
+      <!-- Grid -->
+      <div id="resources-grid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay" id="view-modal" onclick="closeModal('view-modal',event)">
+  <div class="modal" id="view-modal-inner">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="vm-title">–</div>
+        <div class="modal-subtitle" id="vm-sub">–</div>
+      </div>
+      <button class="modal-close" onclick="closeById('view-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title">Contenu</div>
+        <div class="modal-content" id="vm-content">–</div>
+      </div>
+      <div class="modal-section" id="vm-tags-section">
+        <div class="modal-section-title">Tags</div>
+        <div class="card-tags" id="vm-tags"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Informations</div>
+        <div class="modal-content" id="vm-info" style="font-family:var(--mono);font-size:12px;line-height:1.8"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeById('view-modal')">Fermer</button>
+        <button class="btn-primary" onclick="editFromModal()">✏️ Modifier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="closeModal('add-modal',event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="form-modal-title">Nouvelle ressource</div>
+        <div class="modal-subtitle">Remplissez les informations ci-dessous</div>
+      </div>
+      <button class="modal-close" onclick="closeById('add-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">Catégorie</label>
+          <select class="form-select" id="f-cat">
+            <option value="protocole">📋 Protocole</option>
+            <option value="medicament">💊 Médicament</option>
+            <option value="score">📊 Score / Critère</option>
+            <option value="procedure">🔧 Procédure</option>
+            <option value="contact">📞 Contact</option>
+            <option value="reference">📚 Référence</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Niveau d'urgence</label>
+          <select class="form-select" id="f-urgency">
+            <option value="critique">🔴 Critique</option>
+            <option value="haute">🟡 Haute</option>
+            <option value="normale">🟢 Normale</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Titre</label>
+        <input class="form-input" id="f-title" type="text" placeholder="Ex : Protocole arrêt cardiaque adulte">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Description courte</label>
+        <input class="form-input" id="f-desc" type="text" placeholder="Résumé en une ligne">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Contenu complet</label>
+        <textarea class="form-textarea" id="f-content" rows="6" placeholder="Protocole détaillé, posologies, étapes, références..."></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">Auteur / Source</label>
+          <input class="form-input" id="f-author" type="text" placeholder="Dr Dupont / SAMU">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Tags (séparés par des virgules)</label>
+          <input class="form-input" id="f-tags" type="text" placeholder="ACR, RCP, défibrillation">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeById('add-modal')">Annuler</button>
+        <button class="btn-primary" onclick="saveResource()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const AVATARS = ['#E63946','#48CAE4','#52B788','#F4A261','#A882FF','#FF6B9D'];
+const CAT_META = {
+  protocole:  { icon:'📋', color:'icon-red'    },
+  medicament: { icon:'💊', color:'icon-cyan'   },
+  score:      { icon:'📊', color:'icon-yellow' },
+  procedure:  { icon:'🔧', color:'icon-green'  },
+  contact:    { icon:'📞', color:'icon-purple' },
+  reference:  { icon:'📚', color:'icon-cyan'   },
+};
+
+let resources = JSON.parse(localStorage.getItem('medres_data') || 'null') || [
+  {
+    id:'r001', cat:'protocole', urgency:'critique', title:'ACR Adulte — RCP avancée',
+    desc:'Protocole arrêt cardiaque respiratoire adulte (≥15 ans)',
+    content:`<strong>1. Constatation de l'ACR</strong>\n— Absence de conscience, ventilation, pouls carotidien\n— Appel SAMU 15 + équipe de réanimation\n\n<strong>2. RCP de base</strong>\n— Compressions thoraciques : <span class="dose">30:2</span> — fréquence <span class="dose">100-120/min</span> — profondeur <span class="dose">5-6 cm</span>\n— Défibrillation précoce (DEA ou DSA)\n\n<strong>3. Adrénaline</strong>\n— Toutes les 3-5 min : <span class="dose">1 mg IV</span> après le 1er choc\n— Rythmable : Amiodarone <span class="dose">300 mg IV</span> en bolus\n\n<strong>4. Causes réversibles (4H/4T)</strong>\n— Hypoxie, Hypovolémie, Hypothermie, H+ (acidose)\n— Tamponnade, Tension pneumothorax, Thrombose (EP/IDM), Toxiques\n\n<span class="warning">⚠ Arrêt RCP uniquement sur décision médicale</span>`,
+    tags:['ACR','RCP','adrénaline','défibrillation','ACLS'],
+    author:'SAMU 75', date:'2024-11-15', initials:'S7'
+  },
+  {
+    id:'r002', cat:'medicament', urgency:'critique', title:'Adrénaline — Dosages urgence',
+    desc:'Posologies adrénaline IV/IM en contexte de réanimation',
+    content:`<strong>ACR</strong> → <span class="dose">1 mg IV/IO</span> toutes les 3-5 min\n\n<strong>Anaphylaxie sévère</strong>\n— IM cuisse antéro-latérale : <span class="dose">0,5 mg (adulte) | 0,01 mg/kg enfant</span>\n— IV si choc : <span class="dose">0,1-1 mg dilué dans 10 mL NaCl 0,9%</span> en bolus lents\n\n<strong>IVSE choc anaphylactique</strong>\n— <span class="dose">0,01-1 µg/kg/min</span> à adapter à la pression artérielle\n\n<strong>Présentation disponible</strong>\n— Ampoules <span class="dose">1 mg/mL (1:1000)</span> IM\n— Ampoules <span class="dose">0,1 mg/mL (1:10000)</span> IV\n\n<span class="warning">⚠ Dilution obligatoire avant voie IV directe</span>`,
+    tags:['adrénaline','anaphylaxie','ACR','posologie','choc'],
+    author:'Dr Martin', date:'2024-12-01', initials:'DM'
+  },
+  {
+    id:'r003', cat:'score', urgency:'haute', title:'Score de Glasgow (GCS)',
+    desc:'Évaluation de l\'état de conscience — 3 à 15 points',
+    content:`<strong>Ouverture des yeux (Y)</strong>\n4 — Spontanée\n3 — À la voix\n2 — À la douleur\n1 — Aucune\n\n<strong>Réponse verbale (V)</strong>\n5 — Orientée\n4 — Confuse\n3 — Mots inappropriés\n2 — Sons incompréhensibles\n1 — Aucune\n\n<strong>Réponse motrice (M)</strong>\n6 — Obéit aux ordres\n5 — Localise la douleur\n4 — Retrait flexion\n3 — Flexion anormale\n2 — Extension\n1 — Aucune\n\n<strong>Interprétation</strong>\n— <span class="dose">≤8</span> : Coma → intubation à discuter\n— <span class="dose">9-12</span> : Troubles modérés\n— <span class="dose">13-15</span> : Troubles légers ou nuls`,
+    tags:['GCS','conscience','coma','neurologie','score'],
+    author:'Protocole interne', date:'2024-10-20', initials:'PI'
+  },
+  {
+    id:'r004', cat:'protocole', urgency:'critique', title:'Choc anaphylactique — PEC immédiate',
+    desc:'Prise en charge anaphylaxie grade III-IV (classification Ring & Messmer)',
+    content:`<strong>1. Arrêter l'allergène</strong>\n— Stopper toute perfusion suspecte\n\n<strong>2. Adrénaline IM IMMÉDIATE</strong>\n— <span class="dose">0,5 mg IM</span> cuisse antéro-latérale\n— Répétable toutes les 5 min si nécessaire\n\n<strong>3. Monitorage</strong>\n— SaO2, SpO2, ECG, TA toutes les 5 min\n\n<strong>4. O2 haut débit</strong>\n— <span class="dose">15 L/min</span> au masque haute concentration\n\n<strong>5. Remplissage</strong>\n— NaCl 0,9% : <span class="dose">20 mL/kg en 15 min</span>\n\n<strong>6. Antihistaminiques + Corticoïdes</strong>\n— Méthylprednisolone : <span class="dose">1 mg/kg IV</span>\n— Diphénhydramine : <span class="dose">1 mg/kg IV lent</span>\n\n<span class="warning">⚠ Surveillance ≥6h même après amélioration (réaction biphasique)</span>`,
+    tags:['anaphylaxie','allergie','choc','adrénaline','urgence'],
+    author:'Dr Leroy', date:'2024-11-28', initials:'DL'
+  },
+  {
+    id:'r005', cat:'procedure', urgency:'haute', title:'Intubation oro-trachéale (IOT)',
+    desc:'Séquence rapide d\'intubation — pré-oxygénation, induction, laryngoscopie',
+    content:`<strong>Matériel</strong>\n— Laryngoscope (lame n°3-4) + sonde IOT (7-8 F) + mandrin\n— Aspiration fonctionnelle\n— Capnographe\n\n<strong>Pré-oxygénation</strong>\n— 3 min O2 <span class="dose">15 L/min</span> au MHC\n— Objectif SpO2 <span class="dose">>95%</span>\n\n<strong>Prémédication</strong>\n— Atropine <span class="dose">0,5 mg IV</span> (si bradycardie anticipée)\n— Lidocaïne <span class="dose">1,5 mg/kg IV</span> (si HTIC)\n\n<strong>Induction (ISR)</strong>\n— Étomidate <span class="dose">0,3 mg/kg IV</span> OU Kétamine <span class="dose">2 mg/kg IV</span>\n— Succinylcholine <span class="dose">1,5 mg/kg IV</span> (ou Rocuronium 1,2 mg/kg)\n\n<strong>Vérification position</strong>\n— Auscultation symétrique + capnographie (EtCO2 ≥30 mmHg)\n— Radiographie thoracique`,
+    tags:['IOT','intubation','ISR','airway','réanimation'],
+    author:'Dr Nguyen', date:'2025-01-08', initials:'DN'
+  },
+  {
+    id:'r006', cat:'score', urgency:'normale', title:'Score HEART (Douleur thoracique)',
+    desc:'Stratification du risque de MACE à 6 semaines après douleur thoracique',
+    content:`<strong>H — History (Anamnèse)</strong>\n2 — Très suspecte d'un SCA\n1 — Modérément suspecte\n0 — Peu suspecte\n\n<strong>E — ECG</strong>\n2 — BBGC, sus-ST significatif\n1 — Anomalie non spécifique\n0 — Normal\n\n<strong>A — Age</strong>\n2 — ≥65 ans\n1 — 45-64 ans\n0 — <45 ans\n\n<strong>R — Risk factors</strong>\n2 — ≥3 facteurs ou ATCD coronarien\n1 — 1-2 facteurs\n0 — Aucun\n\n<strong>T — Troponin</strong>\n2 — >3× normale\n1 — 1-3× normale\n0 — ≤normale\n\n<strong>Interprétation</strong>\n— <span class="dose">0-3</span> : Risque faible → sortie après 2e troponine\n— <span class="dose">4-6</span> : Risque intermédiaire → surveillance 12-24h\n— <span class="dose">7-10</span> : Risque élevé → coronarographie urgente`,
+    tags:['HEART','SCA','douleur thoracique','troponine','score'],
+    author:'Cardiologie', date:'2024-09-12', initials:'CA'
+  },
+  {
+    id:'r007', cat:'contact', urgency:'normale', title:'Annuaire — Consultants SAU',
+    desc:'Contacts directs des spécialités disponibles pour avis aux urgences',
+    content:`<strong>Cardiologie</strong>\n— Cardio de garde : <span class="dose">+33 1 XX XX XX XX</span>\n— USIC : poste 3201\n\n<strong>Neurologie</strong>\n— Neurologue de garde : <span class="dose">+33 1 XX XX XX XX</span>\n— UNV (AVC) : poste 4102\n\n<strong>Chirurgie viscérale</strong>\n— Chirurgien de garde : poste 2140\n\n<strong>Anesthésie-Réanimation</strong>\n— Réanimation : poste 5000\n— SMUR : 15 ou poste 5010\n\n<strong>Pédiatrie</strong>\n— Pédiatre de garde : <span class="dose">+33 1 XX XX XX XX</span>\n\n<strong>Radiologie</strong>\n— Scanner urgences : poste 6010 (24h/24)\n— IRM urgences : poste 6020 (sur demande)`,
+    tags:['contact','annuaire','consultant','garde','interne'],
+    author:'Secrétariat SAU', date:'2025-01-10', initials:'SS'
+  },
+  {
+    id:'r008', cat:'medicament', urgency:'haute', title:'Amiodarone — Urgences rythmiques',
+    desc:'Posologies amiodarone IV dans les troubles du rythme ventriculaires',
+    content:`<strong>FV / TV sans pouls (ACR)</strong>\n— Bolus : <span class="dose">300 mg IV</span> (après 3e choc)\n— 2e dose : <span class="dose">150 mg IV</span> si nécessaire\n\n<strong>TV avec pouls</strong>\n— Bolus : <span class="dose">150 mg IV</span> sur 10 min\n— IVSE : <span class="dose">1 mg/min pendant 6h</span> puis <span class="dose">0,5 mg/min pendant 18h</span>\n\n<strong>Fibrillation atriale rapide</strong>\n— <span class="dose">150-300 mg sur 30-60 min</span> en IV\n\n<strong>Précautions</strong>\n— Voie centrale préférable (veinite sur périphérique)\n— Surveillance QTc + thyroïde\n\n<span class="warning">⚠ CI si allergie à l'iode, dysthyroïdie sévère</span>`,
+    tags:['amiodarone','arythmie','FV','TV','FA','anti-arythmique'],
+    author:'Dr Bernard', date:'2024-12-18', initials:'DB'
+  },
+  {
+    id:'r009', cat:'reference', urgency:'normale', title:'Recommandations ERC 2021 — Réanimation',
+    desc:'Lignes directrices européennes pour la réanimation cardio-pulmonaire',
+    content:`<strong>Source officielle</strong>\nEuropean Resuscitation Council Guidelines 2021\nResuscitation, Volume 161, Pages 1-60\n\n<strong>Points clés</strong>\n— Rapport 30:2 maintenu pour la RCP de base\n— Défibrillation précoce : priorité absolue\n— Adrénaline : <span class="dose">1 mg IV</span> toutes les 3-5 min (rythme non choquable : dès le début)\n— Capnographie : gold standard pour contrôle de l'IOT\n— Temperature Targeted Management : <span class="dose">32-36°C</span> en post-ACR\n\n<strong>Accès en ligne</strong>\nhttps://www.erc.edu/guidelines\n\n<strong>Version</strong>\n2021 — Mise à jour prévue 2026`,
+    tags:['ERC','guidelines','réanimation','RCP','référence'],
+    author:'ERC 2021', date:'2024-08-01', initials:'ER'
+  },
+];
+
+function save() { localStorage.setItem('medres_data', JSON.stringify(resources)); }
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let state = { cat: 'all', urgency: 'all', query: '' };
+let editingId = null;
+let viewingId = null;
+
+// ── CLOCK ─────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent =
+    now.toLocaleDateString('fr-FR') + ' · ' +
+    now.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ── FILTER ────────────────────────────────────────────────────────────
+function filterCat(cat, el) {
+  state.cat = cat; state.urgency = 'all';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+  document.querySelector('.filter-tag').classList.add('active');
+  updateTitle(); render();
+}
+
+function filterUrgency(u, el) {
+  state.urgency = u; state.cat = 'all';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  updateTitle(); render();
+}
+
+function filterUrgencyTag(u, el) {
+  state.urgency = u;
+  document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function doSearch(q) { state.query = q.toLowerCase(); render(); }
+
+function updateTitle() {
+  const titles = {
+    all:'Toutes les ressources', protocole:'Protocoles', medicament:'Médicaments',
+    score:'Scores & Critères', procedure:'Procédures', contact:'Contacts', reference:'Références',
+    critique:'Ressources critiques', haute:'Priorité haute', normale:'Priorité normale'
+  };
+  document.getElementById('section-title').textContent = titles[state.cat] || titles[state.urgency] || 'Ressources';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────
+function getFiltered() {
+  return resources.filter(r => {
+    if (state.cat !== 'all' && r.cat !== state.cat) return false;
+    if (state.urgency !== 'all' && r.urgency !== state.urgency) return false;
+    if (state.query) {
+      const hay = (r.title + r.desc + r.tags.join(' ') + r.author).toLowerCase();
+      if (!hay.includes(state.query)) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('resources-grid');
+
+  // Update sidebar counts
+  document.getElementById('cnt-all').textContent       = resources.length;
+  document.getElementById('count-total').textContent   = resources.length;
+  document.getElementById('count-crit').textContent    = resources.filter(r=>r.urgency==='critique').length;
+  ['protocole','medicament','score','procedure','contact','reference'].forEach(c => {
+    document.getElementById('cnt-'+c).textContent = resources.filter(r=>r.cat===c).length;
+  });
+  ['critique','haute','normale'].forEach(u => {
+    document.getElementById('cnt-'+u).textContent = resources.filter(r=>r.urgency===u).length;
+  });
+
+  // Stats
+  document.getElementById('s-total').textContent = filtered.length;
+  document.getElementById('s-crit').textContent  = filtered.filter(r=>r.urgency==='critique').length;
+  document.getElementById('s-proto').textContent = filtered.filter(r=>r.cat==='protocole').length;
+  const dates = filtered.map(r=>r.date).filter(Boolean).sort().reverse();
+  document.getElementById('s-update').textContent = dates[0]
+    ? new Date(dates[0]).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})
+    : '—';
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>Aucune ressource trouvée pour cette sélection.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(r => {
+    const cm = CAT_META[r.cat] || { icon:'📄', color:'icon-cyan' };
+    const uClass = { critique:'u-critique', haute:'u-haute', normale:'u-normale' }[r.urgency] || '';
+    const uLabel = { critique:'Critique', haute:'Haute', normale:'Normale' }[r.urgency] || '';
+    const av = AVATARS[Math.abs(r.author.charCodeAt(0)) % AVATARS.length];
+    const tagsHtml = (r.tags||[]).slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('');
+    return `
+      <div class="res-card" data-urgency="${r.urgency}" onclick="openView('${r.id}')">
+        <div class="card-top">
+          <div class="card-icon ${cm.color}">${cm.icon}</div>
+          <div class="card-meta">
+            <div class="card-title">${r.title}</div>
+            <div class="card-category">${r.cat}</div>
+          </div>
+          <div class="urgency-badge ${uClass}">${uLabel}</div>
+        </div>
+        <div class="card-desc">${r.desc}</div>
+        <div class="card-tags">${tagsHtml}</div>
+        <div class="card-footer">
+          <div class="card-author">
+            <div class="avatar" style="background:${av}">${r.initials||'?'}</div>
+            ${r.author}
+          </div>
+          <span class="card-date">${r.date ? new Date(r.date).toLocaleDateString('fr-FR') : '–'}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── VIEW MODAL ────────────────────────────────────────────────────────
+function openView(id) {
+  const r = resources.find(x=>x.id===id);
+  if (!r) return;
+  viewingId = id;
+  document.getElementById('vm-title').textContent = r.title;
+  document.getElementById('vm-sub').textContent   = `${r.cat.toUpperCase()} · Urgence ${r.urgency}`;
+  document.getElementById('vm-content').innerHTML = r.content || '–';
+  const tagsEl = document.getElementById('vm-tags');
+  tagsEl.innerHTML = (r.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('vm-info').innerHTML =
+    `Auteur / Source : ${r.author||'—'}\nDate : ${r.date ? new Date(r.date).toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) : '—'}\nID : ${r.id}`;
+  document.getElementById('view-modal').classList.add('open');
+}
+
+function editFromModal() {
+  closeById('view-modal');
+  setTimeout(() => openEditModal(viewingId), 200);
+}
+
+// ── ADD / EDIT MODAL ──────────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('form-modal-title').textContent = 'Nouvelle ressource';
+  ['f-title','f-desc','f-content','f-author','f-tags'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-cat').value = 'protocole';
+  document.getElementById('f-urgency').value = 'normale';
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const r = resources.find(x=>x.id===id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('form-modal-title').textContent = 'Modifier la ressource';
+  document.getElementById('f-cat').value     = r.cat;
+  document.getElementById('f-urgency').value = r.urgency;
+  document.getElementById('f-title').value   = r.title;
+  document.getElementById('f-desc').value    = r.desc;
+  document.getElementById('f-content').value = r.content.replace(/<[^>]+>/g,'');
+  document.getElementById('f-author').value  = r.author;
+  document.getElementById('f-tags').value    = (r.tags||[]).join(', ');
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function saveResource() {
+  const title   = document.getElementById('f-title').value.trim();
+  const content = document.getElementById('f-content').value.trim();
+  if (!title) { showToast('❌ Le titre est requis', 'error'); return; }
+
+  const tagsRaw = document.getElementById('f-tags').value;
+  const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
+  const author = document.getElementById('f-author').value.trim() || 'Anonyme';
+  const initials = author.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+  if (editingId) {
+    const idx = resources.findIndex(r=>r.id===editingId);
+    if (idx>=0) {
+      resources[idx] = { ...resources[idx],
+        cat:     document.getElementById('f-cat').value,
+        urgency: document.getElementById('f-urgency').value,
+        title, desc: document.getElementById('f-desc').value.trim(),
+        content, tags, author, initials,
+        date: new Date().toISOString().slice(0,10)
+      };
+    }
+  } else {
+    resources.unshift({
+      id: 'r' + Date.now(),
+      cat:     document.getElementById('f-cat').value,
+      urgency: document.getElementById('f-urgency').value,
+      title, desc: document.getElementById('f-desc').value.trim(),
+      content, tags, author, initials,
+      date: new Date().toISOString().slice(0,10)
+    });
+  }
+
+  save();
+  closeById('add-modal');
+  render();
+  showToast(editingId ? '✅ Ressource mise à jour' : '✅ Ressource ajoutée');
+}
+
+// ── MODALS ────────────────────────────────────────────────────────────
+function closeModal(id, e) {
+  if (e.target === document.getElementById(id)) closeById(id);
+}
+function closeById(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── TOAST ─────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  if (type === 'error') {
+    t.style.background = 'var(--red-dim)'; t.style.borderColor = 'var(--red)'; t.style.color = 'var(--red)';
+  } else {
+    t.style.background = 'var(--green-dim)'; t.style.borderColor = 'var(--green)'; t.style.color = 'var(--green)';
+  }
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeById('view-modal'); closeById('add-modal');
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault(); document.getElementById('search-input').focus();
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
